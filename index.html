@@ -144,8 +144,12 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
       </div>
       <datalist id="companyList"></datalist><datalist id="platformList"></datalist>
       <div class="two">
-        <label class="f">租車費用（日圓）<input type="number" name="costJpy" min="0" step="1" inputmode="numeric" placeholder="例：28500"></label>
+        <label class="f">租車費用<input type="number" name="costJpy" min="0" step="1" inputmode="numeric" placeholder="例：28500"></label>
+        <label class="f">幣別<select name="currency"><option value="JPY" selected>日圓 JPY</option><option value="TWD">台幣 TWD</option></select></label>
+      </div>
+      <div class="two">
         <label class="f">保險<input type="text" name="insurance" placeholder="例：免責補償＋NOC"></label>
+        <label class="f"></label>
       </div>
       <div class="two">
         <label class="f">行駛里程（公里）<input type="number" name="mileageKm" min="0" step="1" inputmode="numeric" placeholder="例：612"></label>
@@ -216,6 +220,10 @@ const MAX_PHOTOS = 6;
 /* PURE:START — 純函數區（可獨立測試，不碰 DOM） */
 function num(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
 function formatJPY(v){ return "¥" + Math.round(num(v)).toLocaleString("ja-JP"); }
+function currencyOf(r){ return r && r.currency === "TWD" ? "TWD" : "JPY"; } /* 舊紀錄沒幣別欄位視為日圓 */
+function formatMoney(v, currency){
+  return (currency === "TWD" ? "NT$" : "¥") + Math.round(num(v)).toLocaleString(currency === "TWD" ? "zh-TW" : "ja-JP");
+}
 function rentalDays(r){
   if(!r.pickupDate || !r.returnDate) return 0;
   const a = new Date(r.pickupDate + "T00:00:00"), b = new Date(r.returnDate + "T00:00:00");
@@ -234,6 +242,7 @@ function filterRecords(records, q, company, platform, carClass, seats){
     const hay = [r.carModel, r.carClass, r.company, r.platform, r.pickupPlace, r.returnPlace,
       r.insurance, r.accessories, r.review, r.notes, r.pickupDate, r.returnDate,
       r.etcCard === "yes" ? "etc 有租用" : (r.etcCard === "no" ? "etc 未租用" : ""),
+      currencyOf(r) === "TWD" ? "台幣 twd" : "日圓 jpy",
       r.seats ? r.seats + "人座 " + r.seats + " 人座" : ""].join(" ").toLowerCase();
     return kw.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
   });
@@ -243,8 +252,9 @@ function sortRecords(records, sortBy){
   const byDate = function(a,b){ return String(a.pickupDate||"").localeCompare(String(b.pickupDate||"")); };
   switch(sortBy){
     case "dateAsc":  arr.sort(byDate); break;
-    case "costDesc": arr.sort(function(a,b){ return num(b.costJpy) - num(a.costJpy) || byDate(b,a); }); break;
-    case "costAsc":  arr.sort(function(a,b){ return num(a.costJpy) - num(b.costJpy) || byDate(b,a); }); break;
+    /* 費用排序先依幣別分組（日圓在前、台幣在後），同幣別內才比金額，避免跨幣別直接比數字誤導 */
+    case "costDesc": arr.sort(function(a,b){ return (currencyOf(a) === currencyOf(b) ? 0 : (currencyOf(a) === "JPY" ? -1 : 1)) || num(b.costJpy) - num(a.costJpy) || byDate(b,a); }); break;
+    case "costAsc":  arr.sort(function(a,b){ return (currencyOf(a) === currencyOf(b) ? 0 : (currencyOf(a) === "JPY" ? -1 : 1)) || num(a.costJpy) - num(b.costJpy) || byDate(b,a); }); break;
     case "ratingDesc": arr.sort(function(a,b){ return num(b.rating) - num(a.rating) || byDate(b,a); }); break;
     default: arr.sort(function(a,b){ return byDate(b,a); });
   }
@@ -336,8 +346,8 @@ function detailRows(r){
   if(num(r.seats)) rows.push("<div><b>座位數</b>" + num(r.seats) + " 人座</div>");
   if(r.company) rows.push("<div><b>租車公司</b>" + esc(r.company) + "</div>");
   if(r.platform) rows.push("<div><b>訂車平台</b>" + esc(r.platform) + "</div>");
-  if(num(r.costJpy)) rows.push('<div><b>租車費用</b><span class="cost">' + formatJPY(r.costJpy) + "</span>" +
-    (days ? ' <span class="hint">（' + days + " 天，約 " + formatJPY(num(r.costJpy)/days) + "/天）</span>" : "") + "</div>");
+  if(num(r.costJpy)) rows.push('<div><b>租車費用</b><span class="cost">' + formatMoney(r.costJpy, currencyOf(r)) + "</span>" +
+    (days ? ' <span class="hint">（' + days + " 天，約 " + formatMoney(num(r.costJpy)/days, currencyOf(r)) + "/天）</span>" : "") + "</div>");
   if(r.insurance) rows.push("<div><b>保險</b>" + esc(r.insurance) + "</div>");
   if(r.accessories) rows.push("<div><b>租車配件</b>" + esc(r.accessories) + "</div>");
   if(r.etcCard === "yes" || (!r.etcCard && num(r.etcFee)))
@@ -360,8 +370,8 @@ function cardHtml(r){
   }
   const days = rentalDays(r);
   const costHtml = num(r.costJpy)
-    ? '<div class="cost-line"><span class="cost">' + formatJPY(r.costJpy) + "</span>" +
-      (days ? ' <span class="hint">（' + days + " 天，約 " + formatJPY(num(r.costJpy)/days) + "/天）</span>" : "") + "</div>"
+    ? '<div class="cost-line"><span class="cost">' + formatMoney(r.costJpy, currencyOf(r)) + "</span>" +
+      (days ? ' <span class="hint">（' + days + " 天，約 " + formatMoney(num(r.costJpy)/days, currencyOf(r)) + "/天）</span>" : "") + "</div>"
     : "";
   return '<article class="card">' + photoHtml +
     '<div class="card-body"><h2>' + esc(r.carModel || "未命名車款") + againTag(r.wouldRentAgain) + "</h2>" +
@@ -468,12 +478,13 @@ $("pwdForm").addEventListener("submit", async function(e){
 function setForm(r){
   const f = $("editForm");
   ["pickupDate","returnDate","pickupPlace","returnPlace","carModel","company","platform",
-   "carClass","seats","costJpy","insurance","mileageKm","fuelCostJpy","fuelPickup","fuelReturn","rating",
+   "carClass","seats","costJpy","currency","insurance","mileageKm","fuelCostJpy","fuelPickup","fuelReturn","rating",
    "wouldRentAgain","accessories","etcCard","etcFee","review"].forEach(function(name){
     f.elements[name].value = r && r[name] != null ? r[name] : "";
   });
   /* 舊版只有「備註」(notes)：編輯時把舊備註帶入「評價／註記」，方便搬移到新欄位 */
   if(r && !r.review && r.notes) f.elements.review.value = r.notes;
+  f.elements.currency.value = currencyOf(r); /* 舊紀錄沒幣別預設日圓 */
   formPhotos = r && r.photos ? r.photos.map(function(p){ return { id: p.id || "", url: p.url || "" }; }) : [];
   renderThumbs();
   $("formError").classList.remove("show");
@@ -557,6 +568,7 @@ $("editForm").addEventListener("submit", async function(e){
     company: el.company.value.trim(),
     platform: el.platform.value.trim(),
     costJpy: el.costJpy.value === "" ? "" : Number(el.costJpy.value),
+    currency: el.currency.value === "TWD" ? "TWD" : "JPY",
     insurance: el.insurance.value.trim(),
     mileageKm: el.mileageKm.value === "" ? "" : Number(el.mileageKm.value),
     fuelCostJpy: el.fuelCostJpy.value === "" ? "" : Number(el.fuelCostJpy.value),
