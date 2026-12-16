@@ -47,6 +47,9 @@ main{max-width:960px;margin:0 auto;padding:14px 12px 90px}
 .cost{font-size:1.15rem;font-weight:700;color:var(--brand)}
 .tag{display:inline-block;background:#e8f3f5;color:var(--brand);border-radius:999px;padding:1px 10px;font-size:.82rem;margin-left:6px;vertical-align:middle}
 .tag.no{background:#fbeae8;color:var(--danger)} .tag.maybe{background:#fdf3df;color:#96690f}
+.tag.video{background:#fdecec;color:#c0392b}
+.video-link{display:inline-block;margin-top:11px;background:#c0392b;color:#fff;border-radius:10px;padding:10px 18px;font-weight:600;text-decoration:none}
+.video-link:active{transform:translateY(1px)}
 .notes .notes-title{display:block;color:var(--muted);font-weight:600;font-size:.88rem;margin-bottom:3px}
 .notes{white-space:pre-wrap;margin-top:9px;font-size:.94rem;background:#f8fafb;border-radius:10px;padding:9px 11px}
 .card-foot{display:flex;align-items:center;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
@@ -172,6 +175,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
         <label class="f">ETC 費用（日圓）<input type="number" name="etcFee" min="0" step="1" inputmode="numeric" placeholder="例：330"></label>
       </div>
       <label class="f">評價／註記<textarea name="review" rows="3" placeholder="給訪客看的租車心得：停車方不方便、車況、服務、注意事項…"></textarea></label>
+      <label class="f">影片連結<input type="url" name="videoUrl" inputmode="url" placeholder="例：https://www.youtube.com/watch?v=…（沒影片可留空）"></label>
       <label class="f">照片（最多 6 張，會自動壓縮）
         <input type="file" id="photoInput" accept="image/*" multiple>
       </label>
@@ -223,6 +227,10 @@ const MAX_PHOTOS = 6;
 /* PURE:START — 純函數區（可獨立測試，不碰 DOM） */
 function num(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
 function formatJPY(v){ return "¥" + Math.round(num(v)).toLocaleString("ja-JP"); }
+function validVideoUrl(v){ /* 只接受 http/https，避免 javascript: 等危險連結被點 */
+  const s = String(v == null ? "" : v).trim();
+  return /^https?:\/\/[^\s]+$/i.test(s) ? s : "";
+}
 function currencyOf(r){ return r && r.currency === "TWD" ? "TWD" : "JPY"; } /* 舊紀錄沒幣別欄位視為日圓 */
 function formatMoney(v, currency){
   return (currency === "TWD" ? "NT$" : "¥") + Math.round(num(v)).toLocaleString(currency === "TWD" ? "zh-TW" : "ja-JP");
@@ -247,6 +255,7 @@ function filterRecords(records, q, company, platform, carClass, seats, place){
       r.insurance, r.accessories, r.review, r.notes, r.pickupDate, r.returnDate,
       r.etcCard === "yes" ? "etc 有租用" : (r.etcCard === "no" ? "etc 未租用" : ""),
       currencyOf(r) === "TWD" ? "台幣 twd" : "日圓 jpy",
+      validVideoUrl(r.videoUrl) ? "影片 video youtube" : "",
       r.seats ? r.seats + "人座 " + r.seats + " 人座" : ""].join(" ").toLowerCase();
     return kw.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
   });
@@ -385,7 +394,8 @@ function cardHtml(r){
     : "";
   const place = placeLabel(r);
   return '<article class="card">' + photoHtml +
-    '<div class="card-body">' + (place ? '<div><span class="place-tag">📍 ' + esc(place) + "</span></div>" : "") + '<h2>' + esc(r.carModel || "未命名車款") + againTag(r.wouldRentAgain) + "</h2>" +
+    '<div class="card-body">' + (place ? '<div><span class="place-tag">📍 ' + esc(place) + "</span></div>" : "") + '<h2>' + esc(r.carModel || "未命名車款") + againTag(r.wouldRentAgain) +
+      (validVideoUrl(r.videoUrl) ? '<span class="tag video">▶ 影片</span>' : "") + "</h2>" +
     '<div class="dates">' + esc(r.pickupDate || "") + " ～ " + esc(r.returnDate || "") +
       (days ? "（" + days + " 天）" : "") + " " + stars(r.rating) + "</div>" +
     costHtml +
@@ -409,6 +419,8 @@ function detailHtml(r){
       (days ? "（" + days + " 天）" : "") + " " + stars(r.rating) + againTag(r.wouldRentAgain) + "</div>" +
     (rows.length ? '<div class="rows">' + rows.join("") + "</div>" : "") +
     (r.review ? '<div class="notes"><span class="notes-title">評價／註記</span>' + esc(r.review) + "</div>" : "") +
+    (validVideoUrl(r.videoUrl)
+      ? '<div><a class="video-link" href="' + esc(validVideoUrl(r.videoUrl)) + '" target="_blank" rel="noopener noreferrer">▶ 觀看租車影片</a></div>' : "") +
     (r.notes && r.notes !== r.review
       ? '<div class="notes"><span class="notes-title">備註（舊）</span>' + esc(r.notes) + "</div>" : "");
 }
@@ -491,7 +503,7 @@ function setForm(r){
   const f = $("editForm");
   ["pickupDate","returnDate","pickupPlace","returnPlace","carModel","company","platform",
    "carClass","seats","costJpy","currency","insurance","mileageKm","fuelCostJpy","fuelPickup","fuelReturn","rating",
-   "wouldRentAgain","accessories","etcCard","etcFee","review"].forEach(function(name){
+   "wouldRentAgain","accessories","etcCard","etcFee","review","videoUrl"].forEach(function(name){
     f.elements[name].value = r && r[name] != null ? r[name] : "";
   });
   /* 舊版只有「備註」(notes)：編輯時把舊備註帶入「評價／註記」，方便搬移到新欄位 */
@@ -591,6 +603,7 @@ $("editForm").addEventListener("submit", async function(e){
     etcCard: el.etcCard.value,
     etcFee: el.etcFee.value === "" ? "" : Number(el.etcFee.value),
     review: el.review.value.trim(),
+    videoUrl: validVideoUrl(el.videoUrl.value), /* 非 http/https 一律存空 */
     /* notes 保留舊欄位、鏡像評價內容：後端還沒更新時舊備註不會遺失，
        詳情顯示時與評價相同就不重複顯示 */
     notes: el.review.value.trim(),
