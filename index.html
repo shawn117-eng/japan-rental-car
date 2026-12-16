@@ -23,7 +23,7 @@ main{max-width:960px;margin:0 auto;padding:14px 12px 90px}
 .toolbar{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:12px;display:grid;gap:9px}
 .toolbar input[type=search],.toolbar select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:#fff;color:var(--ink)}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-@media(min-width:700px){.toolbar{grid-template-columns:2fr 1fr 1fr 1fr 1fr}.filters{display:contents}}
+@media(min-width:700px){.toolbar{grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr}.filters{display:contents}}
 .btn{appearance:none;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;cursor:pointer;background:var(--brand);color:#fff;font-weight:600}
 .btn:active{transform:translateY(1px)}
 .btn.secondary{background:#eef3f5;color:var(--brand)}
@@ -93,6 +93,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
       <select id="filterCompany" aria-label="依租車公司篩選"><option value="">全部租車公司</option></select>
       <select id="filterPlatform" aria-label="依訂車平台篩選"><option value="">全部訂車平台</option></select>
       <select id="filterClass" aria-label="依車款級距篩選"><option value="">全部級距</option></select>
+      <select id="filterSeats" aria-label="依座位數篩選"><option value="">全部座位數</option></select>
       <select id="sortBy" aria-label="排序">
         <option value="dateDesc">日期：新到舊</option>
         <option value="dateAsc">日期：舊到新</option>
@@ -123,9 +124,10 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
         <label class="f">取車地點<input type="text" name="pickupPlace" placeholder="例：羽田機場"></label>
         <label class="f">還車地點<input type="text" name="returnPlace" placeholder="例：羽田機場"></label>
       </div>
+      <label class="f">車款 <span class="req">*</span><input type="text" name="carModel" placeholder="例：Toyota Noah" required></label>
       <div class="two">
-        <label class="f">車款 <span class="req">*</span><input type="text" name="carModel" placeholder="例：Toyota Noah" required></label>
         <label class="f">車款級距<select name="carClass"><option value="">未記錄</option><option>K-Car 輕自動車</option><option>小型車</option><option>中型車</option><option>大型車</option><option>休旅車 SUV</option><option>廂型車 MPV</option><option>其他</option></select></label>
+        <label class="f">座位數<select name="seats"><option value="">未記錄</option><option value="2">2 人座</option><option value="4">4 人座</option><option value="5">5 人座</option><option value="6">6 人座</option><option value="7">7 人座</option><option value="8">8 人座</option><option value="10">10 人座</option></select></label>
       </div>
       <div class="two">
         <label class="f">租車公司<input type="text" name="company" list="companyList" placeholder="例：Toyota Rent a Car"></label>
@@ -199,15 +201,17 @@ function rentalDays(r){
   /* 租車以 24 小時為一天計費：同時間取還車，1/10 取、1/16 還 = 6 天；當天取還 = 1 天 */
   return d >= 0 ? Math.max(1, d) : 0;
 }
-function filterRecords(records, q, company, platform, carClass){
+function filterRecords(records, q, company, platform, carClass, seats){
   const kw = (q || "").trim().toLowerCase();
   return records.filter(function(r){
     if(company && r.company !== company) return false;
     if(platform && r.platform !== platform) return false;
     if(carClass && r.carClass !== carClass) return false;
+    if(seats && String(r.seats == null ? "" : r.seats) !== String(seats)) return false;
     if(!kw) return true;
     const hay = [r.carModel, r.carClass, r.company, r.platform, r.pickupPlace, r.returnPlace,
-      r.insurance, r.notes, r.pickupDate, r.returnDate].join(" ").toLowerCase();
+      r.insurance, r.notes, r.pickupDate, r.returnDate,
+      r.seats ? r.seats + "人座 " + r.seats + " 人座" : ""].join(" ").toLowerCase();
     return kw.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
   });
 }
@@ -225,8 +229,8 @@ function sortRecords(records, sortBy){
 }
 function uniqueValues(records, field){
   const seen = {};
-  records.forEach(function(r){ const v = (r[field]||"").trim(); if(v) seen[v] = true; });
-  return Object.keys(seen).sort(function(a,b){ return a.localeCompare(b, "zh-Hant"); });
+  records.forEach(function(r){ const v = r[field] == null ? "" : String(r[field]).trim(); if(v) seen[v] = true; });
+  return Object.keys(seen).sort(function(a,b){ return a.localeCompare(b, "zh-Hant", { numeric: true }); });
 }
 /* PURE:END */
 
@@ -284,10 +288,10 @@ async function load(){
 }
 
 /* ---------- 畫面 ---------- */
-function fillSelect(id, values, allLabel){
+function fillSelect(id, values, allLabel, labelFn){
   const sel = $(id), cur = sel.value;
   sel.innerHTML = '<option value="">' + allLabel + "</option>" +
-    values.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("");
+    values.map(function(v){ return '<option value="' + esc(v) + '">' + esc(labelFn ? labelFn(v) : v) + "</option>"; }).join("");
   if(values.indexOf(cur) !== -1) sel.value = cur;
 }
 function stars(n){
@@ -312,6 +316,7 @@ function cardHtml(r){
   if(r.pickupPlace || r.returnPlace)
     rows.push("<div><b>取 / 還車</b>" + esc(r.pickupPlace || "—") + " → " + esc(r.returnPlace || "—") + "</div>");
   if(r.carClass) rows.push("<div><b>車款級距</b>" + esc(r.carClass) + "</div>");
+  if(num(r.seats)) rows.push("<div><b>座位數</b>" + num(r.seats) + " 人座</div>");
   if(r.company) rows.push("<div><b>租車公司</b>" + esc(r.company) + "</div>");
   if(r.platform) rows.push("<div><b>訂車平台</b>" + esc(r.platform) + "</div>");
   if(num(r.costJpy)) rows.push('<div><b>租車費用</b><span class="cost">' + formatJPY(r.costJpy) + "</span>" +
@@ -338,11 +343,12 @@ function render(){
   fillSelect("filterCompany", uniqueValues(records, "company"), "全部租車公司");
   fillSelect("filterPlatform", uniqueValues(records, "platform"), "全部訂車平台");
   fillSelect("filterClass", uniqueValues(records, "carClass"), "全部級距");
+  fillSelect("filterSeats", uniqueValues(records, "seats"), "全部座位數", function(v){ return v + " 人座"; });
   $("companyList").innerHTML = uniqueValues(records, "company").map(function(v){ return '<option value="' + esc(v) + '">'; }).join("");
   $("platformList").innerHTML = uniqueValues(records, "platform").map(function(v){ return '<option value="' + esc(v) + '">'; }).join("");
 
   const shown = sortRecords(
-    filterRecords(records, $("q").value, $("filterCompany").value, $("filterPlatform").value, $("filterClass").value),
+    filterRecords(records, $("q").value, $("filterCompany").value, $("filterPlatform").value, $("filterClass").value, $("filterSeats").value),
     $("sortBy").value);
   $("list").innerHTML = shown.map(cardHtml).join("");
   $("empty").hidden = shown.length > 0;
@@ -350,7 +356,7 @@ function render(){
     ? "找不到符合條件的紀錄，換個關鍵字或清除篩選試試。"
     : "還沒有租車紀錄，按右下角「＋ 新增」記下第一次日本自駕吧！";
 }
-["q","filterCompany","filterPlatform","filterClass","sortBy"].forEach(function(id){
+["q","filterCompany","filterPlatform","filterClass","filterSeats","sortBy"].forEach(function(id){
   $(id).addEventListener("input", render);
   $(id).addEventListener("change", render);
 });
@@ -397,7 +403,7 @@ $("pwdForm").addEventListener("submit", async function(e){
 function setForm(r){
   const f = $("editForm");
   ["pickupDate","returnDate","pickupPlace","returnPlace","carModel","company","platform",
-   "carClass","costJpy","insurance","mileageKm","fuelCostJpy","fuelPickup","fuelReturn","rating",
+   "carClass","seats","costJpy","insurance","mileageKm","fuelCostJpy","fuelPickup","fuelReturn","rating",
    "wouldRentAgain","notes"].forEach(function(name){
     f.elements[name].value = r && r[name] != null ? r[name] : "";
   });
@@ -480,6 +486,7 @@ $("editForm").addEventListener("submit", async function(e){
     pickupDate: el.pickupDate.value, returnDate: el.returnDate.value,
     pickupPlace: el.pickupPlace.value.trim(), returnPlace: el.returnPlace.value.trim(),
     carModel: el.carModel.value.trim(), carClass: el.carClass.value,
+    seats: el.seats.value === "" ? "" : Number(el.seats.value),
     company: el.company.value.trim(),
     platform: el.platform.value.trim(),
     costJpy: el.costJpy.value === "" ? "" : Number(el.costJpy.value),
