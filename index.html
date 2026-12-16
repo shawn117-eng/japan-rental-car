@@ -48,6 +48,8 @@ main{max-width:960px;margin:0 auto;padding:14px 12px 90px}
 .tag{display:inline-block;background:#e8f3f5;color:var(--brand);border-radius:999px;padding:1px 10px;font-size:.82rem;margin-left:6px;vertical-align:middle}
 .tag.no{background:#fbeae8;color:var(--danger)} .tag.maybe{background:#fdf3df;color:#96690f}
 .tag.video{background:#fdecec;color:#c0392b}
+a.tag.video{text-decoration:none;font-weight:600;cursor:pointer}
+a.tag.video:hover{background:#fbdcdc;text-decoration:underline}
 .video-link{display:inline-block;margin-top:11px;background:#c0392b;color:#fff;border-radius:10px;padding:10px 18px;font-weight:600;text-decoration:none}
 .video-link:active{transform:translateY(1px)}
 .notes .notes-title{display:block;color:var(--muted);font-weight:600;font-size:.88rem;margin-bottom:3px}
@@ -395,7 +397,7 @@ function cardHtml(r){
   const place = placeLabel(r);
   return '<article class="card">' + photoHtml +
     '<div class="card-body">' + (place ? '<div><span class="place-tag">📍 ' + esc(place) + "</span></div>" : "") + '<h2>' + esc(r.carModel || "未命名車款") + againTag(r.wouldRentAgain) +
-      (validVideoUrl(r.videoUrl) ? '<span class="tag video">▶ 影片</span>' : "") + "</h2>" +
+      (validVideoUrl(r.videoUrl) ? '<a class="tag video" href="' + esc(validVideoUrl(r.videoUrl)) + '" target="_blank" rel="noopener noreferrer">▶ 觀看租車影片</a>' : "") + "</h2>" +
     '<div class="dates">' + esc(r.pickupDate || "") + " ～ " + esc(r.returnDate || "") +
       (days ? "（" + days + " 天）" : "") + " " + stars(r.rating) + "</div>" +
     costHtml +
