@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日本租車紀錄｜一對傻夫妻</title>
+<meta name="description" content="一對傻夫妻的日本租車紀錄：車款、租車公司、平台、費用、停車與自駕心得。">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#fff; --ink:#1c2733; --muted:#687482; --line:#e2e8ee;
+  --brand:#0f5e6b; --brand2:#12808f; --accent:#e8a13a; --danger:#c0392b;
+  --ok:#1e7d4f; --radius:14px; --shadow:0 2px 10px rgba(20,40,60,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,#0b4652,#12808f);color:#fff;padding:26px 16px 20px;text-align:center}
+header h1{margin:0;font-size:1.55rem;letter-spacing:.04em}
+header p{margin:6px 0 0;opacity:.88;font-size:.92rem}
+main{max-width:960px;margin:0 auto;padding:14px 12px 90px}
+.banner{display:none;background:#fff6e0;border:1px solid #f0d48a;color:#7a5a12;border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;font-size:.92rem}
+.banner.show{display:block}
+.toolbar{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:12px;display:grid;gap:9px}
+.toolbar input[type=search],.toolbar select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:#fff;color:var(--ink)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(min-width:700px){.toolbar{grid-template-columns:2fr 1fr 1fr 1fr 1fr}.filters{display:contents}}
+.btn{appearance:none;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;cursor:pointer;background:var(--brand);color:#fff;font-weight:600}
+.btn:active{transform:translateY(1px)}
+.btn.secondary{background:#eef3f5;color:var(--brand)}
+.btn.danger{background:var(--danger)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 6px 18px rgba(15,94,107,.35);border-radius:999px;padding:14px 22px;font-size:1.05rem}
+.grid{display:grid;gap:14px}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#dde5ea}
+.photos img{width:100%;height:110px;object-fit:cover;display:block;cursor:zoom-in}
+.photos.one{grid-template-columns:1fr}.photos.one img{height:200px}
+.card-body{padding:14px 16px;flex:1}
+.card h2{margin:0 0 2px;font-size:1.18rem}
+.dates{color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.stars{color:var(--accent);letter-spacing:.12em}
+.rows{font-size:.94rem;display:grid;gap:3px;margin-top:8px}
+.rows b{color:var(--muted);font-weight:500;display:inline-block;min-width:5.2em}
+.cost{font-size:1.15rem;font-weight:700;color:var(--brand)}
+.tag{display:inline-block;background:#e8f3f5;color:var(--brand);border-radius:999px;padding:1px 10px;font-size:.82rem;margin-left:6px;vertical-align:middle}
+.tag.no{background:#fbeae8;color:var(--danger)} .tag.maybe{background:#fdf3df;color:#96690f}
+.notes{white-space:pre-wrap;margin-top:9px;font-size:.94rem;background:#f8fafb;border-radius:10px;padding:9px 11px}
+.card-actions{display:flex;gap:8px;padding:0 16px 14px}
+.card-actions .btn{flex:1;padding:9px}
+.empty,.loading{text-align:center;color:var(--muted);padding:48px 16px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+.empty .big{font-size:2.2rem;display:block;margin-bottom:8px}
+.error-box{display:none;background:#fbeae8;border:1px solid #efb3ac;color:#8c2b20;border-radius:var(--radius);padding:12px 14px;margin-bottom:12px}
+.error-box.show{display:block}
+dialog{border:0;border-radius:16px;padding:0;width:min(94vw,620px);max-height:92dvh;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,30,40,.55)}
+.dlg-head{position:sticky;top:0;background:#fff;padding:16px 18px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;z-index:2}
+.dlg-head h2{margin:0;font-size:1.2rem}
+.dlg-body{padding:14px 18px;overflow-y:auto}
+.dlg-foot{position:sticky;bottom:0;background:#fff;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:9px}
+.dlg-foot .btn{flex:1}
+.x{background:none;border:0;font-size:1.4rem;cursor:pointer;color:var(--muted);padding:4px 8px}
+label.f{display:block;margin-bottom:12px;font-size:.92rem;color:var(--muted)}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;color:var(--ink);background:#fff;font-family:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.req{color:var(--danger)}
+.form-error{display:none;background:#fbeae8;color:#8c2b20;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.93rem}
+.form-error.show{display:block}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.thumb{position:relative;width:84px;height:84px}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.thumb button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--danger);color:#fff;cursor:pointer;font-size:.85rem;line-height:1}
+.hint{font-size:.83rem;color:var(--muted)}
+#lightbox{width:min(96vw,900px);background:#000}
+#lightbox img{width:100%;max-height:86dvh;object-fit:contain;display:block}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1c2733;color:#fff;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚗 日本租車紀錄</h1>
+  <p>一對傻夫妻的日本自駕手札</p>
+</header>
+<main>
+  <div id="setupBanner" class="banner">⚠️ 尚未設定後端網址：請依照 README 部署 Apps Script 後，把 Web App 網址貼到本檔案下半部 ★★★ 設定區 <code>API_URL</code> 的引號裡。</div>
+  <div id="loadError" class="error-box"></div>
+
+  <section class="toolbar" aria-label="搜尋與篩選">
+    <input type="search" id="q" placeholder="搜尋車款、地點、公司、備註…" aria-label="搜尋">
+    <div class="filters">
+      <select id="filterCompany" aria-label="依租車公司篩選"><option value="">全部租車公司</option></select>
+      <select id="filterPlatform" aria-label="依訂車平台篩選"><option value="">全部訂車平台</option></select>
+      <select id="filterClass" aria-label="依車款級距篩選"><option value="">全部級距</option></select>
+      <select id="sortBy" aria-label="排序">
+        <option value="dateDesc">日期：新到舊</option>
+        <option value="dateAsc">日期：舊到新</option>
+        <option value="costDesc">費用：高到低</option>
+        <option value="costAsc">費用：低到高</option>
+        <option value="ratingDesc">評分：高到低</option>
+      </select>
+    </div>
+  </section>
+
+  <div id="list" class="grid"></div>
+  <div id="empty" class="empty" hidden><span class="big">🛣️</span><span id="emptyText">還沒有租車紀錄，按右下角「＋ 新增」記下第一次日本自駕吧！</span></div>
+  <div id="loading" class="loading">載入紀錄中…</div>
+</main>
+<footer>一對傻夫妻・日本旅遊 / 自駕 / 住宿</footer>
+<button class="btn fab" id="addBtn">＋ 新增租車</button>
+
+<dialog id="editDlg">
+  <form method="dialog" id="editForm">
+    <div class="dlg-head"><h2 id="dlgTitle">新增租車紀錄</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+    <div class="dlg-body">
+      <div class="form-error" id="formError"></div>
+      <div class="two">
+        <label class="f">取車日期 <span class="req">*</span><input type="date" name="pickupDate" required></label>
+        <label class="f">還車日期 <span class="req">*</span><input type="date" name="returnDate" required></label>
+      </div>
+      <div class="two">
+        <label class="f">取車地點<input type="text" name="pickupPlace" placeholder="例：羽田機場"></label>
+        <label class="f">還車地點<input type="text" name="returnPlace" placeholder="例：羽田機場"></label>
+      </div>
+      <div class="two">
+        <label class="f">車款 <span class="req">*</span><input type="text" name="carModel" placeholder="例：Toyota Noah" required></label>
+        <label class="f">車款級距<select name="carClass"><option value="">未記錄</option><option>K-Car 輕自動車</option><option>小型車</option><option>中型車</option><option>大型車</option><option>休旅車 SUV</option><option>廂型車 MPV</option><option>其他</option></select></label>
+      </div>
+      <div class="two">
+        <label class="f">租車公司<input type="text" name="company" list="companyList" placeholder="例：Toyota Rent a Car"></label>
+        <label class="f">訂車平台<input type="text" name="platform" list="platformList" placeholder="例：Tabirai / 官網"></label>
+      </div>
+      <datalist id="companyList"></datalist><datalist id="platformList"></datalist>
+      <div class="two">
+        <label class="f">租車費用（日圓）<input type="number" name="costJpy" min="0" step="1" inputmode="numeric" placeholder="例：28500"></label>
+        <label class="f">保險<input type="text" name="insurance" placeholder="例：免責補償＋NOC"></label>
+      </div>
+      <div class="two">
+        <label class="f">行駛里程（公里）<input type="number" name="mileageKm" min="0" step="1" inputmode="numeric" placeholder="例：612"></label>
+        <label class="f">加油費用（日圓）<input type="number" name="fuelCostJpy" min="0" step="1" inputmode="numeric" placeholder="例：5200"></label>
+      </div>
+      <div class="two">
+        <label class="f">取車油量<select name="fuelPickup"><option value="">未記錄</option><option>滿油</option><option>3/4</option><option>1/2</option><option>1/4</option><option>幾乎空的</option></select></label>
+        <label class="f">還車油量<select name="fuelReturn"><option value="">未記錄</option><option>滿油</option><option>3/4</option><option>1/2</option><option>1/4</option><option>幾乎空的</option></select></label>
+      </div>
+      <div class="two">
+        <label class="f">評分<select name="rating"><option value="">未評分</option><option value="5">★★★★★ 5</option><option value="4">★★★★☆ 4</option><option value="3">★★★☆☆ 3</option><option value="2">★★☆☆☆ 2</option><option value="1">★☆☆☆☆ 1</option></select></label>
+        <label class="f">會不會再租<select name="wouldRentAgain"><option value="">未決定</option><option value="yes">會再租</option><option value="maybe">看情況</option><option value="no">不會再租</option></select></label>
+      </div>
+      <label class="f">備註<textarea name="notes" rows="3" placeholder="停車方不方便、車況、服務、注意事項…"></textarea></label>
+      <label class="f">照片（最多 6 張，會自動壓縮）
+        <input type="file" id="photoInput" accept="image/*" multiple>
+      </label>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="hint">照片會上傳到你的 Google Drive 專用資料夾，網站只存連結。儲存失敗時，已輸入的內容會保留在這個視窗裡，不會消失。</p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn secondary" data-close>取消</button>
+      <button type="submit" class="btn" id="saveBtn">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pwdDlg">
+  <form method="dialog" id="pwdForm">
+    <div class="dlg-head"><h2>輸入管理密碼</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+    <div class="dlg-body">
+      <div class="form-error" id="pwdError"></div>
+      <p class="hint">新增、編輯、刪除需要密碼，密碼會送到後端驗證。同一台裝置在關閉分頁前不用重複輸入。</p>
+      <label class="f">密碼<input type="password" id="pwdInput" autocomplete="current-password" required></label>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn secondary" data-close>取消</button>
+      <button type="submit" class="btn" id="pwdBtn">確認</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lightbox"><img id="lightboxImg" alt="租車照片放大"></dialog>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============================================================
+   ★★★ 設定區：部署 Apps Script 後，把 Web App 網址貼在下面引號裡 ★★★
+   例：const API_URL = "https://script.google.com/macros/s/AKfyc.../exec";
+   步驟請看 README-架站步驟.md
+   ============================================================ */
+const API_URL = "https://script.google.com/macros/s/AKfycby_0CNmSK3zuVLIzmckwQ75PQYirHH5xzM2jVI8uHKVAIe2Mg5_7c88EHJyDMoxM4t6/exec";
+const MAX_PHOTOS = 6;
+
+/* PURE:START — 純函數區（可獨立測試，不碰 DOM） */
+function num(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
+function formatJPY(v){ return "¥" + Math.round(num(v)).toLocaleString("ja-JP"); }
+function rentalDays(r){
+  if(!r.pickupDate || !r.returnDate) return 0;
+  const a = new Date(r.pickupDate + "T00:00:00"), b = new Date(r.returnDate + "T00:00:00");
+  const d = Math.round((b - a) / 86400000);
+  /* 租車以 24 小時為一天計費：同時間取還車，1/10 取、1/16 還 = 6 天；當天取還 = 1 天 */
+  return d >= 0 ? Math.max(1, d) : 0;
+}
+function filterRecords(records, q, company, platform, carClass){
+  const kw = (q || "").trim().toLowerCase();
+  return records.filter(function(r){
+    if(company && r.company !== company) return false;
+    if(platform && r.platform !== platform) return false;
+    if(carClass && r.carClass !== carClass) return false;
+    if(!kw) return true;
+    const hay = [r.carModel, r.carClass, r.company, r.platform, r.pickupPlace, r.returnPlace,
+      r.insurance, r.notes, r.pickupDate, r.returnDate].join(" ").toLowerCase();
+    return kw.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
+  });
+}
+function sortRecords(records, sortBy){
+  const arr = records.slice();
+  const byDate = function(a,b){ return String(a.pickupDate||"").localeCompare(String(b.pickupDate||"")); };
+  switch(sortBy){
+    case "dateAsc":  arr.sort(byDate); break;
+    case "costDesc": arr.sort(function(a,b){ return num(b.costJpy) - num(a.costJpy) || byDate(b,a); }); break;
+    case "costAsc":  arr.sort(function(a,b){ return num(a.costJpy) - num(b.costJpy) || byDate(b,a); }); break;
+    case "ratingDesc": arr.sort(function(a,b){ return num(b.rating) - num(a.rating) || byDate(b,a); }); break;
+    default: arr.sort(function(a,b){ return byDate(b,a); });
+  }
+  return arr;
+}
+function uniqueValues(records, field){
+  const seen = {};
+  records.forEach(function(r){ const v = (r[field]||"").trim(); if(v) seen[v] = true; });
+  return Object.keys(seen).sort(function(a,b){ return a.localeCompare(b, "zh-Hant"); });
+}
+/* PURE:END */
+
+let records = [];
+let editingId = null;
+let formPhotos = []; /* {id?,url?,dataUrl?} */
+let password = sessionStorage.getItem("rentalPwd") || "";
+
+const $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ---------- 後端通訊 ---------- */
+async function apiGet(){
+  const res = await fetch(API_URL, { method: "GET" });
+  if(!res.ok) throw new Error("後端回應 " + res.status);
+  const data = await res.json();
+  if(!data.ok) throw new Error(data.error || "讀取失敗");
+  return data.records || [];
+}
+async function apiPost(payload){
+  /* 用 text/plain 送 JSON 字串，避免瀏覽器送出 CORS preflight（Apps Script 不處理 preflight） */
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  if(!res.ok) throw new Error("後端回應 " + res.status);
+  const data = await res.json();
+  if(!data.ok) throw new Error(data.error || "操作失敗");
+  return data;
+}
+
+async function load(){
+  $("loading").hidden = false; $("loadError").classList.remove("show");
+  if(!API_URL){
+    $("setupBanner").classList.add("show");
+    records = []; render(); $("loading").hidden = true; return;
+  }
+  try{
+    records = await apiGet();
+  }catch(err){
+    records = [];
+    const box = $("loadError");
+    box.textContent = "⚠️ 載入紀錄失敗：" + err.message + "。請檢查網路，或確認 API_URL 與 Apps Script 部署設定後重新整理。";
+    box.classList.add("show");
+  }
+  $("loading").hidden = true;
+  render();
+}
+
+/* ---------- 畫面 ---------- */
+function fillSelect(id, values, allLabel){
+  const sel = $(id), cur = sel.value;
+  sel.innerHTML = '<option value="">' + allLabel + "</option>" +
+    values.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("");
+  if(values.indexOf(cur) !== -1) sel.value = cur;
+}
+function stars(n){
+  n = num(n); if(!n) return "";
+  return '<span class="stars">' + "★".repeat(n) + "☆".repeat(5 - n) + "</span>";
+}
+function againTag(v){
+  if(v === "yes") return '<span class="tag">會再租</span>';
+  if(v === "no") return '<span class="tag no">不會再租</span>';
+  if(v === "maybe") return '<span class="tag maybe">看情況</span>';
+  return "";
+}
+function cardHtml(r){
+  const photos = (r.photos || []).filter(function(p){ return p && p.url; });
+  let photoHtml = "";
+  if(photos.length){
+    photoHtml = '<div class="photos' + (photos.length === 1 ? " one" : "") + '">' +
+      photos.map(function(p){ return '<img loading="lazy" src="' + esc(p.url) + '" alt="租車照片" data-full="' + esc(p.url) + '">'; }).join("") + "</div>";
+  }
+  const days = rentalDays(r);
+  const rows = [];
+  if(r.pickupPlace || r.returnPlace)
+    rows.push("<div><b>取 / 還車</b>" + esc(r.pickupPlace || "—") + " → " + esc(r.returnPlace || "—") + "</div>");
+  if(r.carClass) rows.push("<div><b>車款級距</b>" + esc(r.carClass) + "</div>");
+  if(r.company) rows.push("<div><b>租車公司</b>" + esc(r.company) + "</div>");
+  if(r.platform) rows.push("<div><b>訂車平台</b>" + esc(r.platform) + "</div>");
+  if(num(r.costJpy)) rows.push('<div><b>租車費用</b><span class="cost">' + formatJPY(r.costJpy) + "</span>" +
+    (days ? ' <span class="hint">（' + days + " 天，約 " + formatJPY(num(r.costJpy)/days) + "/天）</span>" : "") + "</div>");
+  if(r.insurance) rows.push("<div><b>保險</b>" + esc(r.insurance) + "</div>");
+  if(num(r.mileageKm)) rows.push("<div><b>行駛里程</b>" + num(r.mileageKm).toLocaleString() + " 公里</div>");
+  const fuel = [];
+  if(r.fuelPickup || r.fuelReturn) fuel.push(esc(r.fuelPickup || "—") + " → " + esc(r.fuelReturn || "—"));
+  if(num(r.fuelCostJpy)) fuel.push("加油 " + formatJPY(r.fuelCostJpy));
+  if(fuel.length) rows.push("<div><b>油量</b>" + fuel.join("，") + "</div>");
+
+  return '<article class="card">' + photoHtml +
+    '<div class="card-body"><h2>' + esc(r.carModel || "未命名車款") + againTag(r.wouldRentAgain) + "</h2>" +
+    '<div class="dates">' + esc(r.pickupDate || "") + " ～ " + esc(r.returnDate || "") +
+      (days ? "（" + days + " 天）" : "") + " " + stars(r.rating) + "</div>" +
+    '<div class="rows">' + rows.join("") + "</div>" +
+    (r.notes ? '<div class="notes">' + esc(r.notes) + "</div>" : "") +
+    '</div><div class="card-actions">' +
+    '<button class="btn secondary" data-edit="' + esc(r.id) + '">編輯</button>' +
+    '<button class="btn danger" data-del="' + esc(r.id) + '">刪除</button>' +
+    "</div></article>";
+}
+function render(){
+  fillSelect("filterCompany", uniqueValues(records, "company"), "全部租車公司");
+  fillSelect("filterPlatform", uniqueValues(records, "platform"), "全部訂車平台");
+  fillSelect("filterClass", uniqueValues(records, "carClass"), "全部級距");
+  $("companyList").innerHTML = uniqueValues(records, "company").map(function(v){ return '<option value="' + esc(v) + '">'; }).join("");
+  $("platformList").innerHTML = uniqueValues(records, "platform").map(function(v){ return '<option value="' + esc(v) + '">'; }).join("");
+
+  const shown = sortRecords(
+    filterRecords(records, $("q").value, $("filterCompany").value, $("filterPlatform").value, $("filterClass").value),
+    $("sortBy").value);
+  $("list").innerHTML = shown.map(cardHtml).join("");
+  $("empty").hidden = shown.length > 0;
+  $("emptyText").textContent = records.length
+    ? "找不到符合條件的紀錄，換個關鍵字或清除篩選試試。"
+    : "還沒有租車紀錄，按右下角「＋ 新增」記下第一次日本自駕吧！";
+}
+["q","filterCompany","filterPlatform","filterClass","sortBy"].forEach(function(id){
+  $(id).addEventListener("input", render);
+  $(id).addEventListener("change", render);
+});
+$("list").addEventListener("click", function(e){
+  const img = e.target.closest("img[data-full]");
+  if(img){ $("lightboxImg").src = img.dataset.full; $("lightbox").showModal(); return; }
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if(ed) requirePassword(function(){ openEdit(ed.dataset.edit); });
+  if(del) requirePassword(function(){ deleteRecord(del.dataset.del); });
+});
+$("lightbox").addEventListener("click", function(){ $("lightbox").close(); });
+
+/* ---------- 密碼 ---------- */
+let afterPassword = null;
+function requirePassword(next){
+  if(!API_URL){ toast("請先設定 API_URL 後端網址"); return; }
+  if(password){ next(); return; }
+  afterPassword = next;
+  $("pwdError").classList.remove("show");
+  $("pwdInput").value = "";
+  $("pwdDlg").showModal();
+  setTimeout(function(){ $("pwdInput").focus(); }, 50);
+}
+$("pwdForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const pwd = $("pwdInput").value;
+  const btn = $("pwdBtn"); btn.disabled = true; btn.textContent = "驗證中…";
+  try{
+    await apiPost({ action: "verify", password: pwd });
+    password = pwd;
+    sessionStorage.setItem("rentalPwd", pwd);
+    $("pwdDlg").close();
+    if(afterPassword){ const fn = afterPassword; afterPassword = null; fn(); }
+  }catch(err){
+    const box = $("pwdError");
+    box.textContent = "密碼驗證失敗：" + err.message;
+    box.classList.add("show");
+  }finally{
+    btn.disabled = false; btn.textContent = "確認";
+  }
+});
+
+/* ---------- 新增 / 編輯 ---------- */
+function setForm(r){
+  const f = $("editForm");
+  ["pickupDate","returnDate","pickupPlace","returnPlace","carModel","company","platform",
+   "carClass","costJpy","insurance","mileageKm","fuelCostJpy","fuelPickup","fuelReturn","rating",
+   "wouldRentAgain","notes"].forEach(function(name){
+    f.elements[name].value = r && r[name] != null ? r[name] : "";
+  });
+  formPhotos = r && r.photos ? r.photos.map(function(p){ return { id: p.id || "", url: p.url || "" }; }) : [];
+  renderThumbs();
+  $("formError").classList.remove("show");
+  $("photoInput").value = "";
+}
+function openAdd(){
+  editingId = null;
+  $("dlgTitle").textContent = "新增租車紀錄";
+  setForm(null);
+  const today = new Date().toISOString().slice(0,10);
+  $("editForm").elements.pickupDate.value = today;
+  $("editForm").elements.returnDate.value = today;
+  $("editDlg").showModal();
+}
+function openEdit(id){
+  const r = records.find(function(x){ return x.id === id; });
+  if(!r) return;
+  editingId = id;
+  $("dlgTitle").textContent = "編輯租車紀錄";
+  setForm(r);
+  $("editDlg").showModal();
+}
+$("addBtn").addEventListener("click", function(){ requirePassword(openAdd); });
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.addEventListener("click", function(){ b.closest("dialog").close(); });
+});
+
+function renderThumbs(){
+  $("thumbs").innerHTML = formPhotos.map(function(p, i){
+    return '<div class="thumb"><img src="' + esc(p.dataUrl || p.url) + '" alt="照片預覽">' +
+      '<button type="button" data-rm="' + i + '" aria-label="移除照片">✕</button></div>';
+  }).join("");
+}
+$("thumbs").addEventListener("click", function(e){
+  const b = e.target.closest("[data-rm]");
+  if(!b) return;
+  formPhotos.splice(Number(b.dataset.rm), 1);
+  renderThumbs();
+});
+
+/* 照片在瀏覽器端壓縮：最長邊 1280px、JPEG 品質 0.72 */
+function compressPhoto(file){
+  return new Promise(function(resolve, reject){
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      const maxSide = 1280;
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("照片讀取失敗：" + file.name)); };
+    img.src = url;
+  });
+}
+$("photoInput").addEventListener("change", async function(e){
+  const files = Array.from(e.target.files || []);
+  e.target.value = "";
+  for(const file of files){
+    if(formPhotos.length >= MAX_PHOTOS){ toast("照片最多 " + MAX_PHOTOS + " 張"); break; }
+    try{
+      const dataUrl = await compressPhoto(file);
+      formPhotos.push({ dataUrl: dataUrl });
+      renderThumbs();
+    }catch(err){ toast(err.message); }
+  }
+});
+
+$("editForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const f = $("editForm"), el = f.elements;
+  const record = {
+    pickupDate: el.pickupDate.value, returnDate: el.returnDate.value,
+    pickupPlace: el.pickupPlace.value.trim(), returnPlace: el.returnPlace.value.trim(),
+    carModel: el.carModel.value.trim(), carClass: el.carClass.value,
+    company: el.company.value.trim(),
+    platform: el.platform.value.trim(),
+    costJpy: el.costJpy.value === "" ? "" : Number(el.costJpy.value),
+    insurance: el.insurance.value.trim(),
+    mileageKm: el.mileageKm.value === "" ? "" : Number(el.mileageKm.value),
+    fuelCostJpy: el.fuelCostJpy.value === "" ? "" : Number(el.fuelCostJpy.value),
+    fuelPickup: el.fuelPickup.value, fuelReturn: el.fuelReturn.value,
+    rating: el.rating.value === "" ? "" : Number(el.rating.value),
+    wouldRentAgain: el.wouldRentAgain.value,
+    notes: el.notes.value.trim(),
+    photos: formPhotos
+  };
+  const errBox = $("formError");
+  if(record.returnDate < record.pickupDate){
+    errBox.textContent = "還車日期不能早於取車日期，請檢查。";
+    errBox.classList.add("show"); return;
+  }
+  const btn = $("saveBtn");
+  btn.disabled = true; btn.textContent = "儲存中…";
+  errBox.classList.remove("show");
+  try{
+    await apiPost({
+      action: editingId ? "update" : "create",
+      password: password,
+      id: editingId || "",
+      record: record
+    });
+    $("editDlg").close();
+    toast(editingId ? "已更新紀錄" : "已新增紀錄");
+    await load();
+  }catch(err){
+    /* 儲存失敗：視窗不關、輸入內容保留，讓使用者修正後重送 */
+    if(/密碼/.test(err.message)){ password = ""; sessionStorage.removeItem("rentalPwd"); }
+    errBox.textContent = "儲存失敗：" + err.message + "。你輸入的內容都還在，檢查後再按一次儲存即可。";
+    errBox.classList.add("show");
+  }finally{
+    btn.disabled = false; btn.textContent = "儲存";
+  }
+});
+
+async function deleteRecord(id){
+  const r = records.find(function(x){ return x.id === id; });
+  if(!r) return;
+  if(!confirm("確定要刪除「" + (r.carModel || "這筆紀錄") + "」（" + (r.pickupDate || "") + "）嗎？刪除後無法復原。")) return;
+  try{
+    await apiPost({ action: "delete", password: password, id: id });
+    toast("已刪除紀錄");
+    await load();
+  }catch(err){
+    if(/密碼/.test(err.message)){ password = ""; sessionStorage.removeItem("rentalPwd"); }
+    toast("刪除失敗：" + err.message);
+  }
+}
+
+load();
+</script>
+</body>
+</html>
