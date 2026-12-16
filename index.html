@@ -45,9 +45,18 @@ main{max-width:960px;margin:0 auto;padding:14px 12px 90px}
 .cost{font-size:1.15rem;font-weight:700;color:var(--brand)}
 .tag{display:inline-block;background:#e8f3f5;color:var(--brand);border-radius:999px;padding:1px 10px;font-size:.82rem;margin-left:6px;vertical-align:middle}
 .tag.no{background:#fbeae8;color:var(--danger)} .tag.maybe{background:#fdf3df;color:#96690f}
+.notes .notes-title{display:block;color:var(--muted);font-weight:600;font-size:.88rem;margin-bottom:3px}
 .notes{white-space:pre-wrap;margin-top:9px;font-size:.94rem;background:#f8fafb;border-radius:10px;padding:9px 11px}
-.card-actions{display:flex;gap:8px;padding:0 16px 14px}
-.card-actions .btn{flex:1;padding:9px}
+.card-foot{display:flex;align-items:center;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.detail-link{background:none;border:0;color:var(--brand);font-weight:600;cursor:pointer;padding:6px 2px;font-size:.95rem;margin-right:auto;text-align:left;font-family:inherit}
+.detail-link:hover{text-decoration:underline}
+.btn.small{padding:6px 14px;font-size:.9rem;border-radius:8px}
+.btn.danger-soft{background:#fbeae8;color:var(--danger)}
+.cost-line{font-size:.95rem;color:var(--muted)}
+.detail-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px}
+.detail-photos img{width:100%;height:160px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}
+.detail-photos.one{grid-template-columns:1fr}.detail-photos.one img{height:240px}
+@media(min-width:560px){.detail-photos{grid-template-columns:repeat(3,1fr)}.detail-photos.one{grid-template-columns:1fr}}
 .empty,.loading{text-align:center;color:var(--muted);padding:48px 16px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
 .empty .big{font-size:2.2rem;display:block;margin-bottom:8px}
 .error-box{display:none;background:#fbeae8;border:1px solid #efb3ac;color:#8c2b20;border-radius:var(--radius);padding:12px 14px;margin-bottom:12px}
@@ -88,7 +97,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
   <div id="loadError" class="error-box"></div>
 
   <section class="toolbar" aria-label="搜尋與篩選">
-    <input type="search" id="q" placeholder="搜尋車款、地點、公司、備註…" aria-label="搜尋">
+    <input type="search" id="q" placeholder="搜尋車款、地點、公司、配件、評價…" aria-label="搜尋">
     <div class="filters">
       <select id="filterCompany" aria-label="依租車公司篩選"><option value="">全部租車公司</option></select>
       <select id="filterPlatform" aria-label="依訂車平台篩選"><option value="">全部訂車平台</option></select>
@@ -150,7 +159,12 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
         <label class="f">評分<select name="rating"><option value="">未評分</option><option value="5">★★★★★ 5</option><option value="4">★★★★☆ 4</option><option value="3">★★★☆☆ 3</option><option value="2">★★☆☆☆ 2</option><option value="1">★☆☆☆☆ 1</option></select></label>
         <label class="f">會不會再租<select name="wouldRentAgain"><option value="">未決定</option><option value="yes">會再租</option><option value="maybe">看情況</option><option value="no">不會再租</option></select></label>
       </div>
-      <label class="f">備註<textarea name="notes" rows="3" placeholder="停車方不方便、車況、服務、注意事項…"></textarea></label>
+      <label class="f">租車配件<input type="text" name="accessories" placeholder="例：雪胎、兒童座椅、導航中文版"></label>
+      <div class="two">
+        <label class="f">是否租用 ETC 卡<select name="etcCard"><option value="">未記錄</option><option value="yes">有租用</option><option value="no">未租用</option></select></label>
+        <label class="f">ETC 費用（日圓）<input type="number" name="etcFee" min="0" step="1" inputmode="numeric" placeholder="例：330"></label>
+      </div>
+      <label class="f">評價／註記<textarea name="review" rows="3" placeholder="給訪客看的租車心得：停車方不方便、車況、服務、注意事項…"></textarea></label>
       <label class="f">照片（最多 6 張，會自動壓縮）
         <input type="file" id="photoInput" accept="image/*" multiple>
       </label>
@@ -177,6 +191,14 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px}
       <button type="submit" class="btn" id="pwdBtn">確認</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="detailDlg">
+  <div class="dlg-head"><h2 id="detailTitle">租車詳情</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div class="dlg-body" id="detailBody"></div>
+  <div class="dlg-foot">
+    <button type="button" class="btn secondary" data-close>關閉</button>
+  </div>
 </dialog>
 
 <dialog id="lightbox"><img id="lightboxImg" alt="租車照片放大"></dialog>
@@ -210,7 +232,8 @@ function filterRecords(records, q, company, platform, carClass, seats){
     if(seats && String(r.seats == null ? "" : r.seats) !== String(seats)) return false;
     if(!kw) return true;
     const hay = [r.carModel, r.carClass, r.company, r.platform, r.pickupPlace, r.returnPlace,
-      r.insurance, r.notes, r.pickupDate, r.returnDate,
+      r.insurance, r.accessories, r.review, r.notes, r.pickupDate, r.returnDate,
+      r.etcCard === "yes" ? "etc 有租用" : (r.etcCard === "no" ? "etc 未租用" : ""),
       r.seats ? r.seats + "人座 " + r.seats + " 人座" : ""].join(" ").toLowerCase();
     return kw.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
   });
@@ -304,13 +327,7 @@ function againTag(v){
   if(v === "maybe") return '<span class="tag maybe">看情況</span>';
   return "";
 }
-function cardHtml(r){
-  const photos = (r.photos || []).filter(function(p){ return p && p.url; });
-  let photoHtml = "";
-  if(photos.length){
-    photoHtml = '<div class="photos' + (photos.length === 1 ? " one" : "") + '">' +
-      photos.map(function(p){ return '<img loading="lazy" src="' + esc(p.url) + '" alt="租車照片" data-full="' + esc(p.url) + '">'; }).join("") + "</div>";
-  }
+function detailRows(r){
   const days = rentalDays(r);
   const rows = [];
   if(r.pickupPlace || r.returnPlace)
@@ -322,22 +339,64 @@ function cardHtml(r){
   if(num(r.costJpy)) rows.push('<div><b>租車費用</b><span class="cost">' + formatJPY(r.costJpy) + "</span>" +
     (days ? ' <span class="hint">（' + days + " 天，約 " + formatJPY(num(r.costJpy)/days) + "/天）</span>" : "") + "</div>");
   if(r.insurance) rows.push("<div><b>保險</b>" + esc(r.insurance) + "</div>");
+  if(r.accessories) rows.push("<div><b>租車配件</b>" + esc(r.accessories) + "</div>");
+  if(r.etcCard === "yes" || (!r.etcCard && num(r.etcFee)))
+    rows.push("<div><b>ETC 卡</b>有租用" + (num(r.etcFee) ? "，費用 " + formatJPY(r.etcFee) : "") + "</div>");
+  else if(r.etcCard === "no")
+    rows.push("<div><b>ETC 卡</b>未租用</div>");
   if(num(r.mileageKm)) rows.push("<div><b>行駛里程</b>" + num(r.mileageKm).toLocaleString() + " 公里</div>");
   const fuel = [];
   if(r.fuelPickup || r.fuelReturn) fuel.push(esc(r.fuelPickup || "—") + " → " + esc(r.fuelReturn || "—"));
   if(num(r.fuelCostJpy)) fuel.push("加油 " + formatJPY(r.fuelCostJpy));
   if(fuel.length) rows.push("<div><b>油量</b>" + fuel.join("，") + "</div>");
-
+  return rows;
+}
+function cardHtml(r){
+  const photos = (r.photos || []).filter(function(p){ return p && p.url; });
+  let photoHtml = "";
+  if(photos.length){
+    photoHtml = '<div class="photos' + (photos.length === 1 ? " one" : "") + '">' +
+      photos.map(function(p){ return '<img loading="lazy" src="' + esc(p.url) + '" alt="租車照片" data-full="' + esc(p.url) + '">'; }).join("") + "</div>";
+  }
+  const days = rentalDays(r);
+  const costHtml = num(r.costJpy)
+    ? '<div class="cost-line"><span class="cost">' + formatJPY(r.costJpy) + "</span>" +
+      (days ? ' <span class="hint">（' + days + " 天，約 " + formatJPY(num(r.costJpy)/days) + "/天）</span>" : "") + "</div>"
+    : "";
   return '<article class="card">' + photoHtml +
     '<div class="card-body"><h2>' + esc(r.carModel || "未命名車款") + againTag(r.wouldRentAgain) + "</h2>" +
     '<div class="dates">' + esc(r.pickupDate || "") + " ～ " + esc(r.returnDate || "") +
       (days ? "（" + days + " 天）" : "") + " " + stars(r.rating) + "</div>" +
-    '<div class="rows">' + rows.join("") + "</div>" +
-    (r.notes ? '<div class="notes">' + esc(r.notes) + "</div>" : "") +
-    '</div><div class="card-actions">' +
-    '<button class="btn secondary" data-edit="' + esc(r.id) + '">編輯</button>' +
-    '<button class="btn danger" data-del="' + esc(r.id) + '">刪除</button>' +
+    costHtml +
+    '</div><div class="card-foot">' +
+    '<button type="button" class="detail-link" data-detail="' + esc(r.id) + '">查看詳情與照片 →</button>' +
+    '<button type="button" class="btn secondary small" data-edit="' + esc(r.id) + '">編輯</button>' +
+    '<button type="button" class="btn danger-soft small" data-del="' + esc(r.id) + '">刪除</button>' +
     "</div></article>";
+}
+function detailHtml(r){
+  const photos = (r.photos || []).filter(function(p){ return p && p.url; });
+  let photoHtml = "";
+  if(photos.length){
+    photoHtml = '<div class="detail-photos' + (photos.length === 1 ? " one" : "") + '">' +
+      photos.map(function(p){ return '<img loading="lazy" src="' + esc(p.url) + '" alt="租車照片" data-full="' + esc(p.url) + '">'; }).join("") + "</div>";
+  }
+  const days = rentalDays(r);
+  const rows = detailRows(r);
+  return photoHtml +
+    '<div class="dates">' + esc(r.pickupDate || "") + " ～ " + esc(r.returnDate || "") +
+      (days ? "（" + days + " 天）" : "") + " " + stars(r.rating) + againTag(r.wouldRentAgain) + "</div>" +
+    (rows.length ? '<div class="rows">' + rows.join("") + "</div>" : "") +
+    (r.review ? '<div class="notes"><span class="notes-title">評價／註記</span>' + esc(r.review) + "</div>" : "") +
+    (r.notes && r.notes !== r.review
+      ? '<div class="notes"><span class="notes-title">備註（舊）</span>' + esc(r.notes) + "</div>" : "");
+}
+function openDetail(id){
+  const r = records.find(function(x){ return x.id === id; });
+  if(!r) return;
+  $("detailTitle").textContent = r.carModel || "租車詳情";
+  $("detailBody").innerHTML = detailHtml(r);
+  $("detailDlg").showModal();
 }
 function render(){
   fillSelect("filterCompany", uniqueValues(records, "company"), "全部租車公司");
@@ -363,9 +422,15 @@ function render(){
 $("list").addEventListener("click", function(e){
   const img = e.target.closest("img[data-full]");
   if(img){ $("lightboxImg").src = img.dataset.full; $("lightbox").showModal(); return; }
+  const dt = e.target.closest("[data-detail]");
+  if(dt){ openDetail(dt.dataset.detail); return; }
   const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
   if(ed) requirePassword(function(){ openEdit(ed.dataset.edit); });
   if(del) requirePassword(function(){ deleteRecord(del.dataset.del); });
+});
+$("detailBody").addEventListener("click", function(e){
+  const img = e.target.closest("img[data-full]");
+  if(img){ $("lightboxImg").src = img.dataset.full; $("lightbox").showModal(); }
 });
 $("lightbox").addEventListener("click", function(){ $("lightbox").close(); });
 
@@ -404,9 +469,11 @@ function setForm(r){
   const f = $("editForm");
   ["pickupDate","returnDate","pickupPlace","returnPlace","carModel","company","platform",
    "carClass","seats","costJpy","insurance","mileageKm","fuelCostJpy","fuelPickup","fuelReturn","rating",
-   "wouldRentAgain","notes"].forEach(function(name){
+   "wouldRentAgain","accessories","etcCard","etcFee","review"].forEach(function(name){
     f.elements[name].value = r && r[name] != null ? r[name] : "";
   });
+  /* 舊版只有「備註」(notes)：編輯時把舊備註帶入「評價／註記」，方便搬移到新欄位 */
+  if(r && !r.review && r.notes) f.elements.review.value = r.notes;
   formPhotos = r && r.photos ? r.photos.map(function(p){ return { id: p.id || "", url: p.url || "" }; }) : [];
   renderThumbs();
   $("formError").classList.remove("show");
@@ -496,7 +563,13 @@ $("editForm").addEventListener("submit", async function(e){
     fuelPickup: el.fuelPickup.value, fuelReturn: el.fuelReturn.value,
     rating: el.rating.value === "" ? "" : Number(el.rating.value),
     wouldRentAgain: el.wouldRentAgain.value,
-    notes: el.notes.value.trim(),
+    accessories: el.accessories.value.trim(),
+    etcCard: el.etcCard.value,
+    etcFee: el.etcFee.value === "" ? "" : Number(el.etcFee.value),
+    review: el.review.value.trim(),
+    /* notes 保留舊欄位、鏡像評價內容：後端還沒更新時舊備註不會遺失，
+       詳情顯示時與評價相同就不重複顯示 */
+    notes: el.review.value.trim(),
     photos: formPhotos
   };
   const errBox = $("formError");
